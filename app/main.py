@@ -1,7 +1,7 @@
 """HTTP API for the FinOps dashboard. Swagger UI at /docs, OpenAPI at /openapi.json.
 
 Callers identify themselves with the X-Principal header set by the gateway; roles decide access.
-Team leads see their own team only. PRD: PRD-CH49-AGENT-FINOPS-DASHBOARD.
+Team leads see their own team only.
 """
 
 from __future__ import annotations
@@ -44,8 +44,7 @@ app = FastAPI(
     title="Agent Cost Engineering and FinOps Dashboard (ch49)",
     version="0.1.0",
     description="Cost per request and per team from usage and prices, budget alerts at 80%, cost per answer by model, "
-                "and a weekly plain-language explanation that cites its data. Read only; budgets are never changed. "
-                "PRD: PRD-CH49-AGENT-FINOPS-DASHBOARD.",
+                "and a weekly plain-language explanation that cites its data. Read only; budgets are never changed.",
     lifespan=lifespan,
 )
 

@@ -12,8 +12,8 @@ class Settings(BaseSettings):
     model_provider: str = "offline"          # "offline" or "bedrock"
     bedrock_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0"
     aws_region: str = "us-east-1"
-    alert_threshold: float = 0.8             # PRD: alert when a team reaches 80% of budget
-    retention_months: int = 13               # PRD: keep the data for 13 months
+    alert_threshold: float = 0.8             # alert when a team reaches 80% of budget
+    retention_months: int = 13               # keep the data for 13 months
 
 
 @lru_cache

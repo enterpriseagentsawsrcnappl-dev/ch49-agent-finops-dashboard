@@ -1,4 +1,4 @@
-"""PRD-CH49 acceptance criteria that run offline, on synthetic usage and synthetic invoices."""
+"""Acceptance criteria for ch49 that run offline, on synthetic usage and synthetic invoices."""
 
 import time
 

@@ -5,7 +5,54 @@ and prices, shows team spend against budget, raises an alert when a team reaches
 cost per answer by model, and produces a weekly plain-language explanation of the top three spend changes that
 cites the usage records it used. The agent is read only: no budget, price or resource is changed.
 
-PRD: [PRD-CH49-AGENT-FINOPS-DASHBOARD](../../PRDs/PRD-CH49-AGENT-FINOPS-DASHBOARD.md)
+## Architecture and flow diagrams
+
+Full versions with notes are in [`docs/`](docs/): [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), and [MCP and tool invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  GW["Gateway"] --> API["FastAPI routes"]
+  API --> TOOLS["Cost tools"]
+  API --> AGENT["CostExplainerAgent"]
+  AGENT --> TOOLS
+  AGENT --> LLM["Explainer (offline stand-in or Bedrock)"]
+  TOOLS --> STORE["Store (memory or PostgreSQL)"]
+```
+
+```mermaid
+sequenceDiagram
+  participant C as "Client"
+  participant API as "FastAPI"
+  participant AG as "CostExplainerAgent"
+  participant T as "Cost tools"
+  C->>API: POST /v1/reports/weekly-explanation
+  API->>AG: explain_week(week, previous)
+  AG->>T: weekly_changes (top 3, cited usage ids)
+  AG-->>API: explanation text
+  API-->>C: 200 ExplainOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> ReadUsage
+  ReadUsage --> ComputeChanges
+  ComputeChanges --> Explain: changes found
+  ComputeChanges --> NoChanges: none
+  Explain --> WriteExplanation
+  NoChanges --> WriteExplanation
+  WriteExplanation --> [*]
+```
+
+```mermaid
+sequenceDiagram
+  participant H as "MCP host"
+  participant MS as "MCP server"
+  participant T as "Cost tools"
+  H->>MS: budget.alerts(principal_id, month)
+  MS->>T: authorize (finops_analyst only)
+  T-->>MS: alerts at or above 80%
+  MS-->>H: result
+```
 
 ## Architecture
 
