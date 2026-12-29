@@ -1,0 +1,24 @@
+# Local stack: the API plus PostgreSQL 16 with pgvector (records store).
+# Run: docker compose up --build   then open http://localhost:19049/docs
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: finops
+      POSTGRES_PASSWORD: finops-local
+      POSTGRES_DB: finops
+    ports: ["25049:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finops -d finops"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      FINOPS_DATABASE_URL: postgresql://finops:finops-local@postgres:5432/finops
+      FINOPS_MODEL_PROVIDER: offline
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["19049:8000"]
